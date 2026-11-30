@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { once, purchaseEvent } from "@/lib/track";
+import { beginCheckoutEvent, once, purchaseEvent, trackBeginCheckout } from "@/lib/track";
 
 const memory = () => {
   const m = new Map<string, string>();
@@ -25,5 +25,25 @@ describe("tracking", () => {
     });
     expect(e.ecommerce).toMatchObject({ transaction_id: "PW-100100", value: 52, currency: "USD", shipping: 12 });
     expect(e.ecommerce.items[0]).toMatchObject({ item_id: "boy-kit", price: 40, quantity: 1, item_variant: "4" });
+  });
+
+  it("builds a GA4 begin_checkout from the basket", () => {
+    const e = beginCheckoutEvent([
+      { id: "kit-boy", name: "Boy Shirt Kit", size: "8", q: 2, unitPrice: 40 },
+      { id: "kit-girl", name: "Girl Shirt Kit", size: "6", q: 1, unitPrice: 40 },
+      { id: "kit-boy", name: "Boy Shirt Kit", size: "5", q: 1, unitPrice: 40 },
+    ]);
+    expect(e).toMatchObject({ checkout_value: 160, item_ids: "kit-boy,kit-girl" });
+    expect(e.ecommerce).toMatchObject({ value: 160, currency: "USD" });
+    expect(e.ecommerce.items[0]).toMatchObject({ item_id: "kit-boy", item_variant: "8", price: 40, quantity: 2 });
+  });
+
+  it("sends begin_checkout once per basket", () => {
+    const store = memory();
+    const basket = [{ id: "kit-boy", name: "Boy Shirt Kit", size: "8", q: 1, unitPrice: 40 }];
+    expect(trackBeginCheckout(basket, store)).toBe(true);
+    expect(trackBeginCheckout(basket, store)).toBe(false);
+    expect(trackBeginCheckout([{ ...basket[0], q: 2 }], store)).toBe(true);
+    expect(trackBeginCheckout([], store)).toBe(false);
   });
 });

@@ -34,6 +34,7 @@ import {
   type ShippingMethod,
 } from "@/lib/checkout";
 import { isEmail } from "@/lib/newsletter";
+import { trackBeginCheckout } from "@/lib/track";
 import { cartCount, checkoutHref, type CartLine } from "@/store/shop";
 import { useShop } from "@/store/ShopProvider";
 import KitThumb from "./KitThumb";
@@ -333,6 +334,18 @@ export default function Checkout({ shippingCents }: { shippingCents: number }) {
     if (!state.hydrated || placed || cartCount(state.cart) === 0) return;
     const href = checkoutHref(state.cart, productById);
     if (window.location.pathname + window.location.search !== href) window.history.replaceState(null, "", href);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.hydrated, placed, cartKey]);
+
+  // GTM: `begin_checkout` once per basket (a quantity change here sends it again with the new basket).
+  useEffect(() => {
+    if (!state.hydrated || placed || cartCount(state.cart) === 0) return;
+    trackBeginCheckout(
+      state.cart.map((l) => {
+        const p = productById(l.id);
+        return { id: l.id, name: p?.name ?? l.id, size: l.size, q: l.q, unitPrice: p?.price ?? 0 };
+      })
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.hydrated, placed, cartKey]);
 

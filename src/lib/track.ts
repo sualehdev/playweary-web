@@ -66,3 +66,43 @@ export function trackPurchase(o: PurchaseOrder, store?: KeyValueStore) {
     store
   );
 }
+
+export type CheckoutBasket = { id: string; name: string; size: string; q: number; unitPrice: number }[];
+
+/**
+ * The GA4 `begin_checkout` event, shaped like `purchase` so GTM can reuse the same variables.
+ * `value` is the items subtotal before shipping (the same number as ?value= in the checkout URL).
+ */
+export function beginCheckoutEvent(lines: CheckoutBasket) {
+  const value = Math.round(lines.reduce((sum, l) => sum + l.unitPrice * l.q, 0) * 100) / 100;
+  return {
+    // flat copies, for tags that cannot read the ecommerce object
+    checkout_value: value,
+    item_ids: [...new Set(lines.map((l) => l.id))].join(","),
+    ecommerce: {
+      value,
+      currency: "USD",
+      items: lines.map((l) => ({
+        item_id: l.id,
+        item_name: l.name,
+        item_variant: l.size,
+        price: l.unitPrice,
+        quantity: l.q,
+      })),
+    },
+  };
+}
+
+/** Sends `begin_checkout` once per basket for this tab session (a refresh doesn't repeat it; a changed basket does). */
+export function trackBeginCheckout(lines: CheckoutBasket, store?: KeyValueStore) {
+  if (!lines.length) return false;
+  const key = lines.map((l) => `${l.id}:${l.size}:${l.q}`).join("|");
+  return once(
+    "pw:begin_checkout:" + key,
+    () => {
+      track("clear_ecommerce", { ecommerce: null });
+      track("begin_checkout", beginCheckoutEvent(lines));
+    },
+    store
+  );
+}
