@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beginCheckoutEvent, once, purchaseEvent, trackBeginCheckout } from "@/lib/track";
+import { beginCheckoutEvent, itemEvent, once, purchaseEvent, trackBeginCheckout, trackViewItem } from "@/lib/track";
 
 const memory = () => {
   const m = new Map<string, string>();
@@ -45,5 +45,22 @@ describe("tracking", () => {
     expect(trackBeginCheckout(basket, store)).toBe(false);
     expect(trackBeginCheckout([{ ...basket[0], q: 2 }], store)).toBe(true);
     expect(trackBeginCheckout([], store)).toBe(false);
+  });
+
+  it("builds view_item and add_to_cart payloads", () => {
+    const view = itemEvent({ id: "kit-girl", name: "Girl Shirt Kit", unitPrice: 40 });
+    expect(view).toMatchObject({ item_value: 40, item_ids: "kit-girl", ecommerce: { value: 40, currency: "USD" } });
+    expect(view.ecommerce.items[0]).not.toHaveProperty("item_variant");
+    const add = itemEvent({ id: "kit-boy", name: "Boy Shirt Kit", unitPrice: 40, size: "8", q: 2 });
+    expect(add.item_value).toBe(80);
+    expect(add.ecommerce.items[0]).toMatchObject({ item_variant: "8", quantity: 2, price: 40 });
+  });
+
+  it("sends view_item once per kit", () => {
+    const store = memory();
+    const kit = { id: "kit-girl", name: "Girl Shirt Kit", unitPrice: 40 };
+    expect(trackViewItem(kit, store)).toBe(true);
+    expect(trackViewItem(kit, store)).toBe(false);
+    expect(trackViewItem({ ...kit, id: "kit-boy" }, store)).toBe(true);
   });
 });

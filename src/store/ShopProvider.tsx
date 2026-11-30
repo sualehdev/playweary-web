@@ -13,6 +13,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer 
 import type { CharacterId } from "@/content/characters";
 import { PRODUCTS, type Product } from "@/content/products";
 import { applyCatalog, type Catalog } from "@/lib/catalog";
+import { trackAddToCart } from "@/lib/track";
 import { initialShopState, ownedSets, shopReducer, type ShopState } from "./shop";
 
 const KEY = "playweary:shop:v1";
@@ -62,7 +63,15 @@ export function ShopProvider({ children, catalog }: { children: React.ReactNode;
 
   const setQty = useCallback((id: string, size: string, q: number) => dispatch({ type: "qty", id, size, q }), []);
   const clear = useCallback(() => dispatch({ type: "clear" }), []);
-  const add = useCallback((id: string, size: string, qty?: number) => dispatch({ type: "add", id, size, qty }), []);
+  const add = useCallback(
+    (id: string, size: string, qty?: number) => {
+      dispatch({ type: "add", id, size, qty });
+      // GTM: every add, wherever it happens (product page, home page, mobile bar)
+      const p = productById(id);
+      if (p) trackAddToCart({ id, name: p.name, unitPrice: p.price, size, q: qty && qty > 0 ? qty : 1 });
+    },
+    [productById]
+  );
   const setCharacter = useCallback((character: CharacterId) => dispatch({ type: "character", character }), []);
   const openDrawer = useCallback(() => dispatch({ type: "drawer", open: true }), []);
   const closeDrawer = useCallback(() => dispatch({ type: "drawer", open: false }), []);

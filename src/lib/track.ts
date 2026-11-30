@@ -106,3 +106,47 @@ export function trackBeginCheckout(lines: CheckoutBasket, store?: KeyValueStore)
     store
   );
 }
+
+export type TrackedItem = { id: string; name: string; unitPrice: number; size?: string; q?: number };
+
+/** GA4 `view_item` / `add_to_cart`: one kit, same shape as begin_checkout. `item_value` is price × quantity. */
+export function itemEvent(item: TrackedItem) {
+  const q = item.q ?? 1;
+  const value = Math.round(item.unitPrice * q * 100) / 100;
+  return {
+    // flat copies, for tags that cannot read the ecommerce object
+    item_value: value,
+    item_ids: item.id,
+    ecommerce: {
+      value,
+      currency: "USD",
+      items: [
+        {
+          item_id: item.id,
+          item_name: item.name,
+          ...(item.size ? { item_variant: item.size } : {}),
+          price: item.unitPrice,
+          quantity: q,
+        },
+      ],
+    },
+  };
+}
+
+/** Sends `view_item` once per kit for this tab session (a refresh doesn't repeat it). */
+export function trackViewItem(item: TrackedItem, store?: KeyValueStore) {
+  return once(
+    "pw:view_item:" + item.id,
+    () => {
+      track("clear_ecommerce", { ecommerce: null });
+      track("view_item", itemEvent(item));
+    },
+    store
+  );
+}
+
+/** Sends `add_to_cart` every time a kit goes into the basket. */
+export function trackAddToCart(item: TrackedItem) {
+  track("clear_ecommerce", { ecommerce: null });
+  track("add_to_cart", itemEvent(item));
+}
