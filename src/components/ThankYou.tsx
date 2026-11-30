@@ -128,7 +128,9 @@ export default function ThankYou({ code }: { code?: string }) {
           <p>
             {order.payment === "cod"
               ? `Cash on delivery: please have ${money(order.total)} ready for the courier.`
-              : `Paid with PayPal, ${money(order.total)}.`}
+              : order.payment === "free"
+                ? "Free order with your promo code. Nothing to pay."
+                : `Paid with PayPal, ${money(order.total)}.`}
           </p>
         </div>
       </div>

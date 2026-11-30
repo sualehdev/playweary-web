@@ -20,6 +20,7 @@ import {
   lookupZip,
   orderSubtotal,
   newIdempotencyKey,
+  placeOrder,
   getPaymentsConfig,
   type PaymentsConfig,
   type Order,
@@ -175,7 +176,7 @@ function Summary({
 }
 
 /** The "Have a promo code?" box. Off for now (the Christmas saving is in the price); true brings it back. */
-const SHOW_PROMO_BOX = false;
+const SHOW_PROMO_BOX = true;
 
 /** A promo code another part of the site left for the checkout (empty on the server and when none). */
 function carriedCode(): string {
@@ -262,8 +263,8 @@ export default function Checkout({ shippingCents }: { shippingCents: number }) {
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const shipping: ShippingMethod["id"] = "standard";
-  // PayPal (with Venmo and card) is the only payment method; cash on delivery is switched off.
-  const payment: PaymentMethod = "paypal";
+  // PayPal (with Venmo and card) is the only way to pay; cash on delivery is switched off.
+  // A promo code that brings the total to $0 skips payment (see `isFree` below).
   const [payCfg, setPayCfg] = useState<PaymentsConfig["paypal"]>({ enabled: false });
   const [payLoaded, setPayLoaded] = useState(false);
   useEffect(() => {
@@ -271,8 +272,7 @@ export default function Checkout({ shippingCents }: { shippingCents: number }) {
       .then((c) => setPayCfg(c.paypal))
       .finally(() => setPayLoaded(true));
   }, []);
-  const paypalOn = payCfg.enabled && payment === "paypal";
-  const busy = false; // the PayPal buttons show their own progress
+  const [busy, setBusy] = useState(false); // only the free-order button; PayPal shows its own progress
   const router = useRouter();
   const [placed, setPlaced] = useState(false);
   const [serverError, setServerError] = useState("");
@@ -286,6 +286,10 @@ export default function Checkout({ shippingCents }: { shippingCents: number }) {
   const [promoMsg, setPromoMsg] = useState("");
   const [promoBusy, setPromoBusy] = useState(false);
   const total = Math.max(0, orderSubtotal(state.cart, productById) + ship.price - (promo?.discount ?? 0));
+  // $0 to pay (a 100% code, with shipping set to $0 in admin): no PayPal, just "Place order".
+  // Only a preview: the server re-prices the order and refuses a "free" one that isn't $0.
+  const isFree = !!promo && total < 0.005;
+  const paypalOn = payCfg.enabled && !isFree;
   const unavailable = state.cart.filter((l) => productById(l.id)?.available === false);
   const empty = state.hydrated && cartCount(state.cart) === 0;
 
@@ -435,9 +439,26 @@ export default function Checkout({ shippingCents }: { shippingCents: number }) {
     showError(message, err);
   };
 
-  // Enter in a field submits the form; payment only happens through the PayPal buttons.
-  const submit = (e: React.FormEvent) => {
+  // Enter in a field submits the form. A paid order only goes through the PayPal buttons;
+  // a $0 order is placed here with payment "free".
+  const freeKey = useRef<{ sig: string; key: string } | null>(null);
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isFree || busy) return;
+    setServerError("");
+    const order = buildOrder("free");
+    if (!order) return;
+    const sig = JSON.stringify(order);
+    if (freeKey.current?.sig !== sig) freeKey.current = { sig, key: newIdempotencyKey() };
+    setBusy(true);
+    try {
+      finish(await placeOrder(order, freeKey.current.key, honeypot));
+    } catch (err) {
+      if (err instanceof ApiError && err.status >= 400 && err.status < 500) freeKey.current = null;
+      showError(err instanceof ApiError ? err.message : "Could not place your order. Please try again.", err);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -535,6 +556,12 @@ export default function Checkout({ shippingCents }: { shippingCents: number }) {
                   </div>
                 </fieldset>
 
+                {isFree ? (
+                <fieldset className="card">
+                  <legend className="coH">Payment</legend>
+                  <p className="coSmall">Your promo code covers the whole order, so there&apos;s nothing to pay.</p>
+                </fieldset>
+                ) : (
                 <fieldset className="card">
                   <legend className="coH">Payment</legend>
                   <div className="coChoices">
@@ -552,6 +579,7 @@ export default function Checkout({ shippingCents }: { shippingCents: number }) {
                     <p className="coSmall">Test mode: PayPal sandbox. No real money moves.</p>
                   ) : null}
                 </fieldset>
+                )}
 
                 <div className="coHp" aria-hidden="true">
                   {/* Bot trap. Named so browser autofill and password managers leave it alone
@@ -576,7 +604,11 @@ export default function Checkout({ shippingCents }: { shippingCents: number }) {
                     {serverError}
                   </p>
                 ) : null}
-                {paypalOn && payCfg.enabled ? (
+                {isFree ? (
+                  <button type="submit" className="btn wide" disabled={busy || unavailable.length > 0}>
+                    {busy ? "Placing your order…" : "Place order · $0.00"}
+                  </button>
+                ) : paypalOn && payCfg.enabled ? (
                   <PaypalCheckout
                     clientId={payCfg.clientId}
                     prepare={() => buildOrder("paypal")}
@@ -595,7 +627,7 @@ export default function Checkout({ shippingCents }: { shippingCents: number }) {
                   </p>
                 )}
                 <p className="coSmall center">
-                  You&apos;ll pay {money(total)} in PayPal&apos;s secure window. By placing your order you agree to our{" "}
+                  {isFree ? "Nothing to pay today." : <>You&apos;ll pay {money(total)} in PayPal&apos;s secure window.</>} By placing your order you agree to our{" "}
                   <Link href="/returns-refunds">Returns &amp; Refunds Policy</Link>, <Link href="/terms-of-service">Terms of Service</Link> and <Link href="/privacy-policy">Privacy Policy</Link>. Questions? hello@playweary.com
                 </p>
               </form>

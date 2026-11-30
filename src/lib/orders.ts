@@ -51,7 +51,7 @@ export type TrackedOrder = {
   email: string;
   shipTo: { firstName: string; city: string; state: string };
   shipping: "standard" | "express";
-  payment: "cod" | "paypal";
+  payment: "cod" | "paypal" | "free";
   paymentStatus: "UNPAID" | "PAID" | "REFUNDED";
   lines: TrackedLine[];
   subtotal: number;

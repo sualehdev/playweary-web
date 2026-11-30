@@ -18,6 +18,7 @@ import type { CharacterId } from "@/content/characters";
 import { flyToCart } from "@/lib/effects";
 import { DEFAULT_SHIPPING, shipPrice } from "@/lib/settings";
 import { trackViewItem } from "@/lib/track";
+import { cartTotal } from "@/store/shop";
 import { useShop } from "@/store/ShopProvider";
 import CharacterToggle from "./CharacterToggle";
 import "@/styles/shirt.css";
@@ -57,10 +58,12 @@ export default function ShirtGallery({ character: fixed, heading: Heading = "h2"
   const [size, setSize] = useState(DEFAULT_SIZE);
   const kit = productById(kitId(character))!;
   const canBuy = kit.available !== false;
-  // GTM: `view_item` on a product page (the gallery is fixed to one character there)
+  // GTM: `view_item` on a product page (the gallery is fixed to one character there).
+  // Waits for the saved basket to load, so cart_value is the real basket and not 0.
   useEffect(() => {
-    if (fixed) trackViewItem({ id: kit.id, name: kit.name, unitPrice: kit.price });
-  }, [fixed, kit.id, kit.name, kit.price]);
+    if (fixed && state.hydrated) trackViewItem({ id: kit.id, name: kit.name, unitPrice: kit.price }, cartTotal(state.cart, productById));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fixed, state.hydrated, kit.id, kit.name, kit.price]);
   // Mobile: a bottom bar with the price and Add to cart once the main button scrolls away.
   const buyBtn = useRef<HTMLButtonElement>(null);
   const [stuck, setStuck] = useState(false);

@@ -16,7 +16,8 @@ export type ShippingMethod = { id: "standard"; name: string; days: [number, numb
 /** Standard is the only method. `price` is the default: the live rate is an admin setting (see lib/settings). */
 export const SHIPPING: ShippingMethod[] = [{ id: "standard", name: "Standard", days: [5, 7], price: 12 }];
 
-export type PaymentMethod = "cod" | "paypal";
+/** "free": a promo code brought the total to $0 (the server checks this itself). */
+export type PaymentMethod = "cod" | "paypal" | "free";
 
 export type Address = {
   firstName: string;

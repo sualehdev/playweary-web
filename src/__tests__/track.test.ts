@@ -59,8 +59,8 @@ describe("tracking", () => {
   it("sends view_item once per kit", () => {
     const store = memory();
     const kit = { id: "kit-girl", name: "Girl Shirt Kit", unitPrice: 40 };
-    expect(trackViewItem(kit, store)).toBe(true);
-    expect(trackViewItem(kit, store)).toBe(false);
-    expect(trackViewItem({ ...kit, id: "kit-boy" }, store)).toBe(true);
+    expect(trackViewItem(kit, 0, store)).toBe(true);
+    expect(trackViewItem(kit, 0, store)).toBe(false);
+    expect(trackViewItem({ ...kit, id: "kit-boy" }, 80, store)).toBe(true);
   });
 });

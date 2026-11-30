@@ -9,12 +9,12 @@
  * blocked storage) — every access is wrapped and the page simply starts empty.
  */
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from "react";
 import type { CharacterId } from "@/content/characters";
 import { PRODUCTS, type Product } from "@/content/products";
 import { applyCatalog, type Catalog } from "@/lib/catalog";
 import { trackAddToCart } from "@/lib/track";
-import { initialShopState, ownedSets, shopReducer, type ShopState } from "./shop";
+import { cartTotal, initialShopState, ownedSets, shopReducer, type ShopState } from "./shop";
 
 const KEY = "playweary:shop:v1";
 
@@ -63,12 +63,20 @@ export function ShopProvider({ children, catalog }: { children: React.ReactNode;
 
   const setQty = useCallback((id: string, size: string, q: number) => dispatch({ type: "qty", id, size, q }), []);
   const clear = useCallback(() => dispatch({ type: "clear" }), []);
+  // The latest basket, so add() can work out the cart total right after the add.
+  const latest = useRef(state);
+  useEffect(() => {
+    latest.current = state;
+  }, [state]);
   const add = useCallback(
     (id: string, size: string, qty?: number) => {
-      dispatch({ type: "add", id, size, qty });
+      const action = { type: "add", id, size, qty } as const;
+      const next = shopReducer(latest.current, action);
+      latest.current = next; // two quick adds before a re-render still count both
+      dispatch(action);
       // GTM: every add, wherever it happens (product page, home page, mobile bar)
       const p = productById(id);
-      if (p) trackAddToCart({ id, name: p.name, unitPrice: p.price, size, q: qty && qty > 0 ? qty : 1 });
+      if (p) trackAddToCart({ id, name: p.name, unitPrice: p.price, size, q: qty && qty > 0 ? qty : 1 }, cartTotal(next.cart, productById));
     },
     [productById]
   );

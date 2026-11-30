@@ -180,7 +180,7 @@ function OrderCard({ order }: { order: TrackedOrder }) {
           ) : null}
           <div>
             <dt>Payment</dt>
-            <dd>{order.payment === "cod" ? "Cash on delivery" : "PayPal"}</dd>
+            <dd>{order.payment === "cod" ? "Cash on delivery" : order.payment === "free" ? "Free (promo code)" : "PayPal"}</dd>
           </div>
         </dl>
       </section>
