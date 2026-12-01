@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
+import ReviewsStrip from "@/components/ReviewsStrip";
 import ThankYou from "@/components/ThankYou";
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ export default async function ThankYouPage({ searchParams }: PageProps<"/thank-y
       <div className="wrap coMain">
         <ThankYou code={typeof code === "string" ? code : undefined} />
       </div>
+      <ReviewsStrip limit={3} offset={6} heading="Join the happy families" headingId="ty-reviews" />
     </PageShell>
   );
 }

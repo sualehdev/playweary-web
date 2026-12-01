@@ -11,6 +11,7 @@ import PageMotion from "@/components/PageMotion";
 import KitContents from "@/components/KitContents";
 import KitCtas from "@/components/KitCtas";
 // import ShirtGallery from "@/components/ShirtGallery"; // now lives on the product pages
+import ReviewsStrip from "@/components/ReviewsStrip";
 import Run from "@/components/Run";
 import Show from "@/components/Show";
 import Sky from "@/components/Sky";
@@ -62,6 +63,7 @@ export default async function Page() {
       <Run />
       <Jigsaw />
       <ChristmasGiftBand /> {/* XMAS */}
+      <ReviewsStrip limit={6} />
       <Parents />
       <Info />
       <FinalCta />

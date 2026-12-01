@@ -19,6 +19,7 @@ const LINKS = [
   ["#run", "Dino run", "mobile"],
   ["#mascot", "Puzzle", "mobile"],
   ["#parents", "For parents", "page"],
+  ["/reviews", "Reviews", "page"],
   ["/track", "Track order", "page"],
   ["/contact", "Contact", "page"],
 ] as const;

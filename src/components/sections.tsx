@@ -136,10 +136,13 @@ const FOOTER_GROUPS: { title: string; links: { href: string; label: string }[] }
   },
   {
     title: "Company",
-    links: ["about", "privacy-policy", "terms-of-service", "cookie-policy"].map((slug) => ({
-      href: "/" + slug,
-      label: POLICY_BY_SLUG[slug].link,
-    })),
+    links: [
+      { href: "/reviews", label: "Reviews" },
+      ...["about", "privacy-policy", "terms-of-service", "cookie-policy"].map((slug) => ({
+        href: "/" + slug,
+        label: POLICY_BY_SLUG[slug].link,
+      })),
+    ],
   },
 ];
 

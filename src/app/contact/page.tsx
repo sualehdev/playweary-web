@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
 import PageShell from "@/components/PageShell";
+import ReviewsStrip from "@/components/ReviewsStrip";
 import { BUSINESS } from "@/content/business";
 import "@/styles/contact.css";
 
@@ -62,6 +63,7 @@ export default function ContactPage() {
           ))}
         </ul>
       </section>
+      <ReviewsStrip limit={3} offset={8} headingId="ct-reviews" />
     </PageShell>
   );
 }

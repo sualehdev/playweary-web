@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 /* eslint-disable @next/next/no-img-element */
 import PageShell from "@/components/PageShell";
+import ReviewForm from "@/components/ReviewForm";
+import ReviewsStrip from "@/components/ReviewsStrip";
 import ShirtGallery from "@/components/ShirtGallery";
 import { getShipping } from "@/lib/settings.server";
 import { shipPrice } from "@/lib/settings";
@@ -24,6 +26,8 @@ import { SHIRT_SIZE, shirtSrc } from "@/content/shirts";
 import { SHIPPING } from "@/lib/checkout";
 import { applyCatalog } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog.server";
+import { getReviews } from "@/lib/reviews.server";
+import { summarize } from "@/content/reviews";
 
 /** Only the two kit pages exist; anything else under /products is a 404. */
 export const dynamicParams = false;
@@ -83,6 +87,9 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
     ["Fabric", PRODUCT_FACTS.fabric],
     ["Fibre content", PRODUCT_FACTS.fibre],
   ] as const);
+  // Star-rating markup uses real customer reviews only, never the launch samples.
+  const real = (await getReviews()).customer.filter((r) => r.kit === page.character);
+  const rating = summarize(real);
   const url = `${SITE_URL}/products/${page.slug}`;
   const availability =
     kit.available === false ? "https://schema.org/OutOfStock" : kit.backorder ? "https://schema.org/BackOrder" : "https://schema.org/InStock";
@@ -96,6 +103,18 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
     mpn: kit.id,
     brand: { "@type": "Brand", name: BRAND },
     image: productImages(page.character).map((id) => `${SITE_URL}${shirtSrc(id, 1100)}`),
+    ...(rating.count
+      ? {
+          aggregateRating: { "@type": "AggregateRating", ratingValue: rating.average, reviewCount: rating.count, bestRating: 5, worstRating: 1 },
+          review: real.slice(0, 10).map((r) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: r.name },
+            reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+            reviewBody: r.text,
+            ...(r.date ? { datePublished: r.date.slice(0, 10) } : {}),
+          })),
+        }
+      : {}),
     audience: { "@type": "PeopleAudience", suggestedGender: page.character === "boy" ? "male" : "female", suggestedMinAge: 3 },
     offers: {
       "@type": "Offer",
@@ -241,6 +260,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           <b>WARNING: CHOKING HAZARD.</b> Small parts. Not for children under 3 years. {PRODUCT_FACTS.age}. Keep loose pieces away from babies and younger siblings.
         </p>
       </div>
+
+      <ReviewsStrip kit={page.character} limit={3} heading={`What parents say about the ${kit.name}`} headingId="pd-reviews">
+        <div className="rvFormWrap" id="write-review">
+          <ReviewForm kit={page.character} />
+        </div>
+      </ReviewsStrip>
 
       <section className={"pdMore " + other.character} aria-labelledby="pd-more">
         <div className="wrap">
