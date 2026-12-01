@@ -116,6 +116,7 @@
   box-shadow: 0 18px 50px rgba(32, 2, 66, 0.12);
   touch-action: pan-y;
   user-select: none;
+  transition: aspect-ratio 0.3s ease;
 }
 .shirtStage:focus-visible {
   outline: 3px solid var(--violet);

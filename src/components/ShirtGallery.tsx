@@ -13,7 +13,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_SIZE, SIZES, kitId, money } from "@/content/products";
 import Figure from "./Figure";
-import { SHIRTS, SHIRT_SIZE, shirtSrc } from "@/content/shirts";
+import { BANNER, SHIRTS, SHIRT_SIZE, shirtSrc } from "@/content/shirts";
 import type { CharacterId } from "@/content/characters";
 import { flyToCart } from "@/lib/effects";
 import { DEFAULT_SHIPPING, shipPrice } from "@/lib/settings";
@@ -37,8 +37,10 @@ type Props = {
 export default function ShirtGallery({ character: fixed, heading: Heading = "h2", shippingCents = DEFAULT_SHIPPING.standardCents }: Props) {
   const { state, add, openDrawer, productById } = useShop();
   const character: CharacterId = fixed ?? state.character;
-  const shirts = SHIRTS[character];
-  const { w, h } = SHIRT_SIZE[character];
+  // Slide 0 is the banner; slides 1..n are the shirt variants (variant i is slide i + 1).
+  const banner = BANNER[character];
+  const variants = SHIRTS[character];
+  const slides = [banner, ...variants.map((s) => ({ ...s, ...SHIRT_SIZE[character] }))];
 
   const [index, setIndex] = useState<Record<CharacterId, number>>({ boy: 0, girl: 0 });
   const [dir, setDir] = useState<Dir>("next");
@@ -46,7 +48,7 @@ export default function ShirtGallery({ character: fixed, heading: Heading = "h2"
   const swipe = useRef<number | null>(null);
 
   const go = (to: number, d?: Dir) => {
-    const n = shirts.length;
+    const n = slides.length;
     const next = ((to % n) + n) % n;
     if (next === current) return;
     setDir(d ?? (next > current ? "next" : "prev"));
@@ -90,9 +92,9 @@ export default function ShirtGallery({ character: fixed, heading: Heading = "h2"
               className="shirtStage"
               role="group"
               aria-roledescription="carousel"
-              aria-label={`${character === "boy" ? "Boy" : "Girl"} shirt, variant ${current + 1} of ${shirts.length}`}
+              aria-label={`${character === "boy" ? "Boy" : "Girl"} shirt, image ${current + 1} of ${slides.length}`}
               tabIndex={0}
-              style={{ aspectRatio: `${w} / ${h}` }}
+              style={{ aspectRatio: `${slides[current].w} / ${slides[current].h}` }}
               onKeyDown={(e) => {
                 if (e.key === "ArrowRight") step(1);
                 else if (e.key === "ArrowLeft") step(-1);
@@ -106,38 +108,38 @@ export default function ShirtGallery({ character: fixed, heading: Heading = "h2"
               }}
               onPointerCancel={() => (swipe.current = null)}
             >
-              {shirts.map((s, i) => (
+              {slides.map((s, i) => (
                 <img
                   key={s.id}
                   className={"shirtImg" + (i === current ? " on " + dir : "")}
                   src={shirtSrc(s.id, 1100)}
                   srcSet={`${shirtSrc(s.id, 640)} 640w, ${shirtSrc(s.id, 1100)} 1100w`}
                   sizes="(max-width: 860px) 92vw, 600px"
-                  width={w}
-                  height={h}
+                  width={s.w}
+                  height={s.h}
                   alt={i === current ? s.alt : ""}
                   aria-hidden={i === current ? undefined : true}
                   draggable={false}
                 />
               ))}
-              <button type="button" className="shirtArrow prev" aria-label="Previous variant" onClick={() => step(-1)}>
+              <button type="button" className="shirtArrow prev" aria-label="Previous image" onClick={() => step(-1)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M15 5l-7 7 7 7" />
                 </svg>
               </button>
-              <button type="button" className="shirtArrow next" aria-label="Next variant" onClick={() => step(1)}>
+              <button type="button" className="shirtArrow next" aria-label="Next image" onClick={() => step(1)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M9 5l7 7-7 7" />
                 </svg>
               </button>
             </div>
-            <div className="shirtDots" role="group" aria-label="Choose a variant">
-              {shirts.map((s, i) => (
+            <div className="shirtDots" role="group" aria-label="Choose an image">
+              {slides.map((s, i) => (
                 <button
                   key={s.id}
                   type="button"
                   className={"shirtDot" + (i === current ? " on" : "")}
-                  aria-label={`Show variant ${i + 1}`}
+                  aria-label={`Show image ${i + 1}`}
                   aria-current={i === current ? "true" : undefined}
                   onClick={() => go(i)}
                 />
@@ -163,15 +165,15 @@ export default function ShirtGallery({ character: fixed, heading: Heading = "h2"
               <span>Tap one to see it on the shirt</span>
             </div>
             <div className="variants" role="radiogroup" aria-labelledby="variantLabel">
-              {shirts.map((s, i) => (
+              {variants.map((s, i) => (
                 <button
                   key={s.id}
                   type="button"
                   role="radio"
-                  aria-checked={i === current}
+                  aria-checked={i + 1 === current}
                   aria-label={`Variant ${i + 1}`}
-                  className={"variantBox" + (i === current ? " on" : "")}
-                  onClick={() => go(i)}
+                  className={"variantBox" + (i + 1 === current ? " on" : "")}
+                  onClick={() => go(i + 1)}
                 >
                   <span className="variantFig" aria-hidden="true">
                     <Figure character={character} set={(i + 1) as 1 | 2 | 3} />

@@ -29,4 +29,10 @@ export const SHIRTS: Record<CharacterId, Shirt[]> = {
   ],
 };
 
+/** The banner is the first image on each product page (made by `npm run shirts` from public/<Boy|Girl> Banner.jpg). */
+export const BANNER: Record<CharacterId, Shirt & { w: number; h: number }> = {
+  boy: { id: "boy-banner", w: 1140, h: 912, alt: "One shirt, three looks, endless play: three navy Playweary shirts with boy characters in different outfits" },
+  girl: { id: "girl-banner", w: 1140, h: 912, alt: "One shirt, three looks, endless play: three pink Playweary shirts with girl characters in different outfits" },
+};
+
 export const shirtSrc = (id: string, w: 640 | 1100) => `/shirts/${id}-${w}.webp`;

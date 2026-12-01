@@ -22,7 +22,7 @@ import {
   productPath,
 } from "@/content/productPages";
 import { SITE_URL } from "@/content/site";
-import { SHIRT_SIZE, shirtSrc } from "@/content/shirts";
+import { BANNER, SHIRT_SIZE, shirtSrc } from "@/content/shirts";
 import { SHIPPING } from "@/lib/checkout";
 import { applyCatalog } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog.server";
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   const page = productPageBySlug(slug);
   if (!page) return {};
   const kit = productById(`kit-${page.character}`)!;
-  const image = shirtSrc(productImages(page.character)[0], 1100);
+  const image = shirtSrc(BANNER[page.character].id, 1100);
   const meta = PRODUCT_META[page.character];
   const title = meta?.title ?? `${kit.name} · Playweary`;
   const description = meta?.description ?? describe(page.character);
@@ -102,7 +102,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
     sku: kit.id,
     mpn: kit.id,
     brand: { "@type": "Brand", name: BRAND },
-    image: productImages(page.character).map((id) => `${SITE_URL}${shirtSrc(id, 1100)}`),
+    image: [BANNER[page.character].id, ...productImages(page.character)].map((id) => `${SITE_URL}${shirtSrc(id, 1100)}`),
     ...(rating.count
       ? {
           aggregateRating: { "@type": "AggregateRating", ratingValue: rating.average, reviewCount: rating.count, bestRating: 5, worstRating: 1 },

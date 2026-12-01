@@ -28,7 +28,21 @@ const SHIRTS = {
   "girl-green": "Girl Shirt_Green Dress.png",
 };
 
+/** Banner photos dropped straight into public/ (the first image on each product page). */
+const BANNERS = {
+  "boy-banner": "Boy Banner.jpg",
+  "girl-banner": "Girl Banner.jpg",
+};
+
 await fs.mkdir(OUT, { recursive: true });
+for (const [name, file] of Object.entries(BANNERS)) {
+  const input = sharp(path.join(ROOT, "public", file));
+  const { width, height } = await input.metadata();
+  for (const w of WIDTHS) {
+    await input.clone().resize({ width: Math.min(w, width), withoutEnlargement: true }).webp({ quality: 82 }).toFile(path.join(OUT, `${name}-${w}.webp`));
+  }
+  console.log(`${name}: ${width}x${height}`);
+}
 for (const [name, file] of Object.entries(SHIRTS)) {
   const input = sharp(path.join(SRC, file));
   const { width, height } = await input.metadata();
