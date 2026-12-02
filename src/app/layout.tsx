@@ -32,7 +32,8 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   applicationName: SITE_NAME,
   alternates: { canonical: "/" },
-  verification: { google: "8svPnRu1xO0nAOj_p-2GdQWWyiRi_4HmGJcXTl4dyao" },
+  // Search Console + Google Merchant Center (GMC) site verification: both tags stay in <head>.
+  verification: { google: ["8svPnRu1xO0nAOj_p-2GdQWWyiRi_4HmGJcXTl4dyao", "5uKuoTVqg17gsVSE-nrrsScXB01WiH1dE-NglDDKYsA"] },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
