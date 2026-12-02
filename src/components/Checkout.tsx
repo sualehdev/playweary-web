@@ -34,6 +34,7 @@ import {
   type PromoPreview,
   type ShippingMethod,
 } from "@/lib/checkout";
+import { saveLead } from "@/lib/leads";
 import { isEmail } from "@/lib/newsletter";
 import { trackBeginCheckout } from "@/lib/track";
 import { cartCount, checkoutHref, type CartLine } from "@/store/shop";
@@ -341,6 +342,32 @@ export default function Checkout({ shippingCents }: { shippingCents: number }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.hydrated, placed, cartKey]);
 
+  // Abandoned-checkout capture: after a short pause in typing, save the contact details and basket
+  // (only once the email is valid, and never after the order is placed). Skips identical repeats.
+  const lastLead = useRef("");
+  useEffect(() => {
+    if (!state.hydrated || placed || cartCount(state.cart) === 0) return;
+    const email = fields.email.trim().toLowerCase();
+    if (!isEmail(email)) return;
+    const payload = {
+      email,
+      firstName: fields.firstName.trim(),
+      lastName: fields.lastName.trim(),
+      phone: fields.phone.trim(),
+      city: fields.city.trim(),
+      state: fields.state,
+      items: state.cart.map((l) => ({ sku: l.id, name: productById(l.id)?.name ?? l.id, size: l.size, qty: l.q })),
+    };
+    const sig = JSON.stringify(payload);
+    if (sig === lastLead.current) return;
+    const t = setTimeout(() => {
+      lastLead.current = sig;
+      void saveLead(payload, honeypot);
+    }, 1200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.hydrated, placed, cartKey, fields.email, fields.firstName, fields.lastName, fields.phone, fields.city, fields.state]);
+
   // GTM: `begin_checkout` once per basket (a quantity change here sends it again with the new basket).
   useEffect(() => {
     if (!state.hydrated || placed || cartCount(state.cart) === 0) return;
@@ -495,7 +522,7 @@ export default function Checkout({ shippingCents }: { shippingCents: number }) {
                     <Field name="email" label="Email" type="email" autoComplete="email" value={fields.email} error={errors.email} onChange={change} />
                     <Field name="phone" label="Phone" type="tel" autoComplete="tel" inputMode="tel" value={fields.phone} error={errors.phone} onChange={change} />
                   </div>
-                  <p className="coSmall">For your receipt and the courier. Never for marketing unless you sign up.</p>
+                  <p className="coSmall">For your receipt and the courier. We save what you type here so we can help if checkout is interrupted. Marketing emails only if you sign up.</p>
                 </fieldset>
 
                 <fieldset className="card">

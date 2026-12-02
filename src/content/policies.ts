@@ -65,6 +65,7 @@ export const policiesFor = (shipCents: number): PolicyPage[] => [
         h: "What we collect",
         ul: [
           "Order details: name, email, phone number, delivery address, the kits and sizes you order.",
+          "Unfinished checkouts: if you start checkout and leave before paying, we keep the contact details you had typed (email, name, phone, town and state) and what was in your basket, so we can help you finish or answer questions. We delete this after 90 days.",
           "Newsletter: your email address, if you sign up.",
           "Messages: what you send us by email.",
           "Device and usage data: pages viewed, device type and approximate location, collected through cookies and similar tools (see our Cookie Policy). Advertising and analytics tags only run after you agree.",
@@ -74,6 +75,7 @@ export const policiesFor = (shipCents: number): PolicyPage[] => [
         h: "How we use it",
         ul: [
           "To take, deliver and support your order, and to send your receipt and tracking updates.",
+          "To help if your checkout was interrupted, for example by getting in touch about your basket.",
           "To send the newsletter, only if you asked for it. Every email has an unsubscribe link.",
           "To keep the site secure and prevent fraud and spam.",
           "To measure and improve the site and, with your consent, our advertising.",
