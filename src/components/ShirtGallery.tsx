@@ -160,10 +160,10 @@ export default function ShirtGallery({ character: fixed, heading: Heading = "h2"
               {kit.sub}. {kit.looks}.
             </p>
 
-            <div className="variantHead">
+            {/* <div className="variantHead">
               <h3 id="variantLabel">Variants</h3>
               <span>Tap one to see it on the shirt</span>
-            </div>
+            </div> */}
             {/* <div className="variants" role="radiogroup" aria-labelledby="variantLabel">
               {variants.map((s, i) => (
                 <button
@@ -182,9 +182,9 @@ export default function ShirtGallery({ character: fixed, heading: Heading = "h2"
                 </button>
               ))}
             </div> */}
-            <p className="variantNote" role="note">
+            {/* <p className="variantNote" role="note">
               <b>All 3 variants come in every kit.</b> You get the shirt plus all three variants to swap, not just the one you are looking at.
-            </p>
+            </p> */}
 
             <div className="sizeRow">
               <span id="sizeLabel">Size</span>
