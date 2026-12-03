@@ -30,7 +30,7 @@ export function toCatalog(rows: LiveProduct[]): Catalog {
 
 /**
  * The struck-through "was" price when the admin has not set a compare-at price: the real
- * price plus 25% ($39.99 → $49.99). A compare-at price set in the admin's Products page wins.
+ * price plus 25% ($39.99 → $49.99, which reads as 20% off). A compare-at price set in the admin's Products page wins.
  * Set to 0 to show no "was" price unless the admin sets one.
  */
 export const COMPARE_AT_MARKUP = 0.25;
