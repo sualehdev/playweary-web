@@ -7,7 +7,7 @@ import { SHIRTS, SHIRT_SIZE, shirtSrc } from "@/content/shirts";
 import { applyCatalog } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog.server";
 
-const PERKS = ["Shirt plus all 3 sets in every kit", "30-day returns on unworn items", "Machine washable, ages 3 and up"];
+const PERKS = ["Sweatshirt plus all 3 sets in every kit", "30-day easy returns on unworn items", "Machine washable, ages 4 - 12"];
 
 /** The last push before the footer: a short promise and one row per kit. */
 export default async function FinalCta() {
@@ -18,7 +18,7 @@ export default async function FinalCta() {
         <div className="finalCtaCard">
           <div className="finalCtaCopy">
             <span className="eyebrow">Ready to play?</span>
-            <h2 id="finalCtaTitle">One shirt. Every look.</h2>
+            <h2 id="finalCtaTitle">One sweatshirt. Every look.</h2>
             <ul>
               {PERKS.map((p) => (
                 <li key={p}>{p}</li>

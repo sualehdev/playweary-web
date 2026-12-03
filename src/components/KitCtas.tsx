@@ -9,8 +9,8 @@ import { getCatalog } from "@/lib/catalog.server";
 import "@/styles/shirt.css";
 
 const COPY = {
-  boy: { title: "Boys Shirt Kit", cta: "Shop the Boys kit" },
-  girl: { title: "Girls Shirt Kit", cta: "Shop the Girls kit" },
+  boy: { title: "Boys Playwear Kit", cta: "Shop the Boys Playwear Kit" },
+  girl: { title: "Girls Playwear Kit", cta: "Shop the Girls Playwear Kit" },
 } as const;
 
 /** Home page: one card per kit, each leading to its own product page. */
@@ -22,7 +22,7 @@ export default async function KitCtas() {
         <div className="eyebrow">pick your kit</div>
         <h2>Boys and Girls Kits</h2>
         <p className="lede" style={{ marginTop: ".6rem" }}>
-          One printed character on the shirt, plus velcro hair, outfits and shoes that rip off and stick back on. Every kit comes with all three sets.
+          One printed character on the sweatshirt, plus velcro hair, outfits and shoes that rip off and stick back on. Every kit comes with all three sets.
         </p>
         <div className="kitCtas">
           {CHARACTER_IDS.map((c) => {

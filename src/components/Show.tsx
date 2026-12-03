@@ -13,6 +13,8 @@
 import { useRef } from "react";
 import { buildShowData } from "@/content/showData";
 import { rollLook, type Look } from "@/content/swapPieces";
+import { kitId, money } from "@/content/products";
+import { useShop } from "@/store/ShopProvider";
 import { gsap, reducedMotion, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { setSkyProgress } from "./Sky";
 
@@ -34,6 +36,8 @@ const BITS = (() => {
 })();
 
 export default function Show() {
+  const { productById } = useShop();
+  const price = productById(kitId("boy"))!.price;
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -221,7 +225,7 @@ export default function Show() {
 
         <div id="showCta">
           <button className="btn pink" data-scroll="#bench" type="button">
-            Get the kit · $40
+            Get the kit · {money(price)}
           </button>
         </div>
         <div id="showHint">keep scrolling, the day goes by ↓</div>

@@ -8,7 +8,7 @@
  */
 
 import { type CharacterId, ALL_SETS } from "@/content/characters";
-import { productById, sizeById } from "@/content/products";
+import { normalizeSize, productById, sizeById } from "@/content/products";
 
 export type CartLine = { id: string; size: string; q: number };
 
@@ -65,6 +65,7 @@ export function shopReducer(state: ShopState, action: ShopAction): ShopState {
     case "hydrate": {
       // Saved baskets from an older catalogue simply drop out.
       const cart = (action.state.cart ?? state.cart)
+        .map((l) => (typeof l.size === "string" ? { ...l, size: normalizeSize(l.size) } : l))
         .filter((l) => productById(l.id) && sizeById(l.size) && Number.isInteger(l.q) && l.q > 0)
         .map((l) => ({ id: l.id, size: l.size, q: clampQty(l.q) }));
       const saved = action.state.character;

@@ -11,9 +11,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_SIZE, SIZES, kitId, money } from "@/content/products";
+import { DEFAULT_SIZE, SIZES, kitId, money, sizeState } from "@/content/products";
 import Figure from "./Figure";
-import { BANNER, SHIRTS, SHIRT_SIZE, shirtSrc } from "@/content/shirts";
+import { GALLERY, shirtSrc } from "@/content/shirts";
 import type { CharacterId } from "@/content/characters";
 import { flyToCart } from "@/lib/effects";
 import { DEFAULT_SHIPPING, shipPrice } from "@/lib/settings";
@@ -37,10 +37,7 @@ type Props = {
 export default function ShirtGallery({ character: fixed, heading: Heading = "h2", shippingCents = DEFAULT_SHIPPING.standardCents }: Props) {
   const { state, add, openDrawer, productById } = useShop();
   const character: CharacterId = fixed ?? state.character;
-  // Slide 0 is the banner; slides 1..n are the shirt variants (variant i is slide i + 1).
-  const banner = BANNER[character];
-  const variants = SHIRTS[character];
-  const slides = [banner, ...variants.map((s) => ({ ...s, ...SHIRT_SIZE[character] }))];
+  const slides = GALLERY[character];
 
   const [index, setIndex] = useState<Record<CharacterId, number>>({ boy: 0, girl: 0 });
   const [dir, setDir] = useState<Dir>("next");
@@ -57,9 +54,11 @@ export default function ShirtGallery({ character: fixed, heading: Heading = "h2"
   const step = (by: 1 | -1) => go(current + by, by === 1 ? "next" : "prev");
 
   // Buying: the kit is the shirt plus all three sets, so the choice here is a preview.
-  const [size, setSize] = useState(DEFAULT_SIZE);
+  const [picked, setSize] = useState(DEFAULT_SIZE);
   const kit = productById(kitId(character))!;
-  const canBuy = kit.available !== false;
+  // If the picked size can't be bought, move to the first one that can.
+  const size = sizeState(kit, picked).available ? picked : (SIZES.find((s) => sizeState(kit, s.id).available)?.id ?? picked);
+  const { available: canBuy, backorder } = sizeState(kit, size);
   // GTM: `view_item` on a product page (the gallery is fixed to one character there).
   // Waits for the saved basket to load, so cart_value is the real basket and not 0.
   useEffect(() => {
@@ -92,7 +91,7 @@ export default function ShirtGallery({ character: fixed, heading: Heading = "h2"
               className="shirtStage"
               role="group"
               aria-roledescription="carousel"
-              aria-label={`${character === "boy" ? "Boy" : "Girl"} shirt, image ${current + 1} of ${slides.length}`}
+              aria-label={`${character === "boy" ? "Boys" : "Girls"} sweatshirt, image ${current + 1} of ${slides.length}`}
               tabIndex={0}
               style={{ aspectRatio: `${slides[current].w} / ${slides[current].h}` }}
               onKeyDown={(e) => {
@@ -148,13 +147,13 @@ export default function ShirtGallery({ character: fixed, heading: Heading = "h2"
           </div>
 
           <div className="shirtInfo">
-            {fixed ? null : <CharacterToggle label="Boy or girl shirt" />}
+            {fixed ? null : <CharacterToggle label="Boy or girl sweatshirt" />}
             <Heading>{kit.name}</Heading>
             <p className="shirtPrice">
               {kit.was ? <s>{money(kit.was)}</s> : null} <b>{money(kit.price)}</b>
             </p>
-            <p className={"stockLine " + (canBuy ? (kit.backorder ? "back" : "in") : "out")}>
-              {canBuy ? (kit.backorder ? "Backorder: ships a little later" : "In stock") : "Out of stock"} · SKU {kit.id}
+            <p className={"stockLine " + (canBuy ? (backorder ? "back" : "in") : "out")}>
+              {canBuy ? (backorder ? `Size ${size} on backorder: ships a little later` : "In stock") : "Out of stock"} · SKU {kit.id}
             </p>
             <p className="lede">
               {kit.sub}. {kit.looks}.
@@ -196,7 +195,8 @@ export default function ShirtGallery({ character: fixed, heading: Heading = "h2"
                     role="radio"
                     aria-checked={size === s.id}
                     className={"sizeChip" + (size === s.id ? " on" : "")}
-                    title={`${s.inches} tall (${s.cm})`}
+                    title={sizeState(kit, s.id).available ? `${s.inches} tall (${s.cm})` : `${s.id} is sold out`}
+                    disabled={!sizeState(kit, s.id).available}
                     onClick={() => setSize(s.id)}
                   >
                     {s.id}
@@ -210,7 +210,7 @@ export default function ShirtGallery({ character: fixed, heading: Heading = "h2"
             <button className="btn wide" id="addLook" ref={buyBtn} type="button" disabled={!canBuy} onClick={(e) => addKit(e.currentTarget)}>
               {canBuy ? `Add to cart · ${money(kit.price)}` : "Not available right now"}
             </button>
-            {canBuy && kit.backorder ? (
+            {canBuy && backorder ? (
               <p className="buyNote" role="note">
                 {kit.backorderNote || "On backorder: order now and we'll ship it as soon as it's back, a little later than usual."}
               </p>

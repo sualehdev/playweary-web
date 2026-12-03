@@ -11,8 +11,8 @@
 export const XMAS_END = "2026-12-27T00:00:00";
 
 export const KITS = {
-  girl: { href: "/products/girl-shirt-kit", label: "Shop the girl kit" },
-  boy: { href: "/products/boy-shirt-kit", label: "Shop the boy kit" },
+  girl: { href: "/products/girl-shirt-kit", label: "Shop the Girls Playwear Kit" },
+  boy: { href: "/products/boy-shirt-kit", label: "Shop the Boys Playwear Kit" },
 } as const;
 
 /**

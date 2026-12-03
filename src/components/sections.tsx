@@ -5,6 +5,9 @@ import { brandSize, brandSrc, decorSrc } from "@/content/art";
 import Link from "next/link";
 import { BUSINESS } from "@/content/business";
 import { POLICY_BY_SLUG } from "@/content/policies";
+import { PRODUCTS, money } from "@/content/products";
+import { applyCatalog } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog.server";
 import { getPromo } from "@/lib/settings.server";
 import { promoLoop } from "@/lib/settings";
 import CookieSettingsLink from "./CookieSettingsLink";
@@ -76,7 +79,10 @@ export function How() {
   );
 }
 
-export function Parents() {
+export async function Parents() {
+  // The cost maths follows the live price; the per-look figure rounds up to the next 50 cents.
+  const price = applyCatalog(PRODUCTS, await getCatalog()).find((p) => p.character === "boy")!.price;
+  const perLook = Math.ceil((price / 27) * 2) / 2;
   return (
     <section id="parents">
       <div className="wrap">
@@ -88,9 +94,9 @@ export function Parents() {
         <div className="pgrid">
           <div className="card">
             <div className="spec">14 × 17.7</div>
-            <h3>The shirt, in inches</h3>
+            <h3>The sweatshirt, in inches</h3>
             <p style={{ fontSize: ".93rem", margin: 0 }}>
-              Size 5: chest 14 in flat, body 17.7 in, print area 8.7 × 11 in, about a sheet of letter paper.
+              Size 5T: chest 14 in flat, body 17.7 in, print area 8.7 × 11 in, about a sheet of letter paper.
             </p>
           </div>
           <div className="card">
@@ -101,8 +107,8 @@ export function Parents() {
             </p>
           </div>
           <div className="card">
-            <div className="spec">3+</div>
-            <h3>Made for ages 3 and up</h3>
+            <div className="spec">4+</div>
+            <h3>Made for ages 4 to 12</h3>
             <p style={{ fontSize: ".93rem", margin: 0 }}>
               The pieces are small, so keep loose ones away from babies and younger siblings. The
               choking-hazard warning is on every product page.
@@ -112,7 +118,7 @@ export function Parents() {
             <div className="spec">1 = 27</div>
             <h3>The cost maths</h3>
             <p style={{ fontSize: ".93rem", margin: 0 }}>
-              One $40 kit against twenty-seven printed tees. That is under $1.50 a look.
+              One {money(price)} kit against twenty-seven printed sweatshirts. That is under {money(perLook)} a look.
             </p>
           </div>
         </div>
@@ -125,8 +131,8 @@ const FOOTER_GROUPS: { title: string; links: { href: string; label: string }[] }
   {
     title: "Shop",
     links: [
-      { href: "/products/boy-shirt-kit", label: "Boys Shirt Kit" },
-      { href: "/products/girl-shirt-kit", label: "Girls Shirt Kit" },
+      { href: "/products/boy-shirt-kit", label: "Boys Playwear Kit" },
+      { href: "/products/girl-shirt-kit", label: "Girls Playwear Kit" },
       { href: "/track", label: "Track your order" },
     ],
   },
@@ -165,7 +171,7 @@ export function Footer() {
         <div className="fCols">
           <div className="fBrand">
             <img src={brandSrc("logo_dark", 380)} {...brandSize("logo_dark")} alt="Playweary" />
-            <p>Kids&apos; shirts with velcro hair, outfits and shoes that rip off and stick back on.</p>
+            <p>Kids&apos; sweatshirts with velcro hair, outfits and shoes that rip off and stick back on.</p>
             <address>
               <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>
             </address>

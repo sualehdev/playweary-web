@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { money } from "@/content/products";
+import { money, sizeState } from "@/content/products";
 import { cartCount, cartTotal, checkoutHref } from "@/store/shop";
 import { useShop } from "@/store/ShopProvider";
 import KitThumb from "./KitThumb";
@@ -67,6 +67,7 @@ export default function CartDrawer() {
               const p = productById(l.id);
               if (!p) return null;
               const label = `${p.name}, size ${l.size}`;
+              const stock = sizeState(p, l.size);
               return (
                 <tr key={l.id + l.size}>
                   <td>
@@ -74,8 +75,12 @@ export default function CartDrawer() {
                       <KitThumb character={p.character ?? "boy"} />
                       <div>
                         <b>{p.name}</b>
-                        <div className="cartMeta">Size {l.size} · shirt + all 3 sets</div>
-                        {p.backorder ? <div className="cartMeta backorder">{p.backorderNote || "Backorder: ships a little later"}</div> : null}
+                        <div className="cartMeta">Size {l.size} · sweatshirt + all 3 sets</div>
+                        {!stock.available ? (
+                          <div className="cartMeta backorder">Sold out in this size. Please remove it.</div>
+                        ) : stock.backorder ? (
+                          <div className="cartMeta backorder">{p.backorderNote || "Backorder: ships a little later"}</div>
+                        ) : null}
                         <div className="qty" role="group" aria-label={`Quantity of ${label}`}>
                           <button type="button" aria-label={`One fewer ${label}`} onClick={() => setQty(l.id, l.size, l.q - 1)}>
                             −

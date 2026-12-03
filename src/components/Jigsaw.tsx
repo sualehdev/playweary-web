@@ -266,8 +266,8 @@ export default function Jigsaw() {
                 </h3>
                 <p style={{ margin: 0, fontSize: ".9rem" }}>
                   {done
-                    ? "Same trick as the shirt: nothing is glued down, so it comes apart and goes back together as often as they like."
-                    : "The shirt works the same way: the pieces go on one by one, and the character only turns up once they are all on."}
+                    ? "Same trick as the sweatshirt: nothing is glued down, so it comes apart and goes back together as often as they like."
+                    : "The sweatshirt works the same way: the pieces go on one by one, and the character only turns up once they are all on."}
                 </p>
               </div>
               <button className="btn sm" data-scroll="#bench" type="button">

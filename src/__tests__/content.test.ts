@@ -46,9 +46,9 @@ describe("catalogue", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("sells exactly two kits, one per character, at $40", () => {
+  it("sells exactly two kits, one per character, at $39.99", () => {
     expect(PRODUCTS.map((p) => p.id)).toEqual(["kit-boy", "kit-girl"]);
-    expect(PRODUCTS.every((p) => p.price === 40)).toBe(true);
+    expect(PRODUCTS.every((p) => p.price === 39.99)).toBe(true);
     expect(productsFor("boy").map((p) => p.id)).toEqual(["kit-boy"]);
     expect(SIZES.length).toBeGreaterThan(3);
   });

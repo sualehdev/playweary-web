@@ -17,6 +17,7 @@ export type LiveProduct = {
   backorder: boolean;
   backorderNote: string | null;
   purchasable: boolean;
+  sizes?: { size: string; inStock: boolean; backorder: boolean; purchasable: boolean }[];
 };
 
 export type Catalog = Record<string, LiveProduct>;
@@ -29,7 +30,7 @@ export function toCatalog(rows: LiveProduct[]): Catalog {
 
 /**
  * The struck-through "was" price when the admin has not set a compare-at price: the real
- * price plus 25% ($40 → $50). A compare-at price set in the admin's Products page wins.
+ * price plus 25% ($39.99 → $49.99). A compare-at price set in the admin's Products page wins.
  * Set to 0 to show no "was" price unless the admin sets one.
  */
 export const COMPARE_AT_MARKUP = 0.25;
@@ -49,6 +50,7 @@ export function applyCatalog(products: Product[], catalog: Catalog | null | unde
       available: live.purchasable,
       backorder: live.backorder,
       backorderNote: live.backorderNote,
+      sizes: live.sizes && Object.fromEntries(live.sizes.map((s) => [s.size, { purchasable: s.purchasable, backorder: s.backorder }])),
     };
   });
 }

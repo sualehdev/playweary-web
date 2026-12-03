@@ -128,7 +128,7 @@ export const policiesFor = (shipCents: number): PolicyPage[] => [
       },
       { h: "Payment", p: ["Payment methods are described in our Payment Policy."] },
       { h: "Shipping and returns", p: ["Delivery is covered by our Shipping Policy and returns by our Returns & Refunds Policy. Both form part of these terms."] },
-      { h: "Product use and safety", p: ["Playweary kits are made for ages 3 and up and contain small pieces. Follow the age grading and the care label, and keep loose pieces away from babies and younger siblings. Adult supervision is advised."] },
+      { h: "Product use and safety", p: ["Playweary kits are made for ages 4 and up and contain small pieces. Follow the age grading and the care label, and keep loose pieces away from babies and younger siblings. Adult supervision is advised."] },
       { h: "Our content", p: ["The Playweary name, characters, artwork and site content belong to us or our licensors. You may use them for personal, non-commercial purposes only, and may not copy or resell them without written permission."] },
       { h: "Liability", p: ["To the extent the law allows, we are not liable for indirect or consequential loss. Nothing in these terms limits liability that cannot be limited by law, or your statutory consumer rights."] },
       { h: "Governing law", p: ["These terms are governed by the laws of the State of New York. Disputes will be heard in the courts of New York County, unless the law gives you the right to bring a claim elsewhere."] },
@@ -214,7 +214,7 @@ export const policiesFor = (shipCents: number): PolicyPage[] => [
     steps: [
       { h: "Email us", p: `Send your order number and what you would like to return or swap to ${email}.` },
       { h: "Get your label", p: "We reply within one business day with a prepaid label and instructions." },
-      { h: "Send it back", p: "Pack it up and drop it with the carrier. Shirts unworn, sets unopened." },
+      { h: "Send it back", p: "Pack it up and drop it with the carrier. Sweatshirts unworn, sets unopened." },
       { h: "Get your refund", p: "Once the parcel reaches us we check it and refund within 3 to 5 business days." },
     ],
     related: ["shipping-policy", "faq", "contact"],
@@ -224,12 +224,12 @@ export const policiesFor = (shipCents: number): PolicyPage[] => [
     sections: [
       {
         h: "30-day returns on unworn and unopened items",
-        p: ["You have 30 days from the day your order is delivered to send back an unworn shirt or an unopened set for a refund, or to swap a size at no cost."],
+        p: ["You have 30 days from the day your order is delivered to send back an unworn sweatshirt or an unopened set for a refund, or to swap a size at no cost."],
       },
       {
         h: "What can come back",
         ul: [
-          "Shirts that are unworn, unwashed and have their tags.",
+          "Sweatshirts that are unworn, unwashed and have their tags.",
           "Hair, outfit and shoe sets that are unopened in their packaging.",
           "Anything that arrives damaged or faulty, at any time within 30 days, even if opened.",
         ],
@@ -265,7 +265,7 @@ export const policiesFor = (shipCents: number): PolicyPage[] => [
       { p: [`Playweary is a children's clothing brand from ${who}.`] },
       {
         h: "What we make",
-        p: ["One printed character on the shirt, plus velcro hair, outfits and shoes that rip off and stick back on. Every kit comes with the shirt and all three sets, and it all goes in the same wash. Kids dress their own character, then swap it again."],
+        p: ["One printed character on the sweatshirt, plus velcro hair, outfits and shoes that rip off and stick back on. Every kit comes with the sweatshirt and all three sets, and it all goes in the same wash. Kids dress their own character, then swap it again."],
       },
       { h: "Get in touch", p: [`Email us at ${email}. We reply within ${BUSINESS.replyTime}.`] },
     ],
@@ -278,13 +278,13 @@ export const policiesFor = (shipCents: number): PolicyPage[] => [
     link: "FAQ",
     description: "Quick answers about Playweary kits, sizing, delivery, returns and care.",
     sections: [
-      { h: "What comes in a kit?", p: ["One printed character shirt plus three sets of velcro pieces (hair, outfit and shoes)."] },
+      { h: "What comes in a kit?", p: ["One printed character sweatshirt plus three sets of velcro pieces (hair, outfit and shoes)."] },
       { h: "What size should I pick?", p: ["Go by your child's height, using the size table on each product page. Between sizes, go up."] },
       { h: "How much is delivery?", p: [`Standard shipping is ${shipPrice(shipCents).toLowerCase()} and takes ${standard.days[0]} to ${standard.days[1]} business days.`] },
       { h: "How do I pay?", p: ["Online at checkout with PayPal, Venmo or a debit or credit card. See the Payment Policy."] },
-      { h: "Can I return it?", p: ["Yes: 30 days from delivery for unworn shirts and unopened sets. See Returns & Refunds."] },
+      { h: "Can I return it?", p: ["Yes: 30 days from delivery for unworn sweatshirts and unopened sets. See Returns & Refunds."] },
       { h: "Can it go in the wash?", p: ["Yes. Machine wash cold, inside out. Tumble dry low or hang to dry, and do not bleach."] },
-      { h: "What age is it for?", p: ["Ages 3 and up. It has small parts, so keep loose pieces away from babies and younger siblings."] },
+      { h: "What age is it for?", p: ["Ages 4 and up. It has small parts, so keep loose pieces away from babies and younger siblings."] },
       { h: "How do I track my order?", p: ["Use the private link in your confirmation email, or the Track order page."] },
     ],
   },

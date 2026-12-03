@@ -24,7 +24,7 @@ const body = Nunito_Sans({
 });
 
 const DESCRIPTION =
-  "One printed character on the shirt, plus velcro hair, outfits and shoes that rip off and stick back on. Every kit comes with all three sets, and it all goes in the same wash.";
+  "One printed character on the sweatshirt, plus velcro hair, outfits and shoes that rip off and stick back on. Every kit comes with all three sets, and it all goes in the same wash.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

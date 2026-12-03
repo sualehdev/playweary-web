@@ -12,7 +12,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { brandSize, brandSrc } from "@/content/art";
-import { money } from "@/content/products";
+import { money, sizeState } from "@/content/products";
 import { ApiError } from "@/lib/api";
 import PaypalCheckout from "./PaypalCheckout";
 import {
@@ -121,12 +121,13 @@ function Summary({
         {lines.map((l) => {
           const p = productById(l.id);
           if (!p) return null;
+          const stock = sizeState(p, l.size);
           return (
             <li key={l.id + l.size}>
               <KitThumb character={p.character ?? "boy"} />
               <div className="coLineText">
                 <b>{p.name}</b>
-                <span>Size {l.size} · shirt + all 3 sets</span>
+                <span>Size {l.size} · sweatshirt + all 3 sets</span>
                 {editable ? (
                   <div className="qty" role="group" aria-label={`Quantity of ${p.name}, size ${l.size}`}>
                     <button type="button" aria-label="One fewer" onClick={() => setQty(l.id, l.size, l.q - 1)}>
@@ -145,7 +146,11 @@ function Summary({
                 )}
               </div>
               <b className="coLinePrice">{money(p.price * l.q)}</b>
-              {editable && p.backorder ? <span className="cartMeta backorder">{p.backorderNote || "Backorder: ships a little later"}</span> : null}
+              {!editable ? null : !stock.available ? (
+                <span className="cartMeta backorder">Sold out in this size. Please remove it.</span>
+              ) : stock.backorder ? (
+                <span className="cartMeta backorder">{p.backorderNote || "Backorder: ships a little later"}</span>
+              ) : null}
             </li>
           );
         })}
@@ -291,7 +296,10 @@ export default function Checkout({ shippingCents }: { shippingCents: number }) {
   // Only a preview: the server re-prices the order and refuses a "free" one that isn't $0.
   const isFree = !!promo && total < 0.005;
   const paypalOn = payCfg.enabled && !isFree;
-  const unavailable = state.cart.filter((l) => productById(l.id)?.available === false);
+  const unavailable = state.cart.filter((l) => {
+    const p = productById(l.id);
+    return !!p && !sizeState(p, l.size).available;
+  });
   const empty = state.hydrated && cartCount(state.cart) === 0;
 
   const applyPromo = async (code: string) => {
@@ -430,7 +438,7 @@ export default function Checkout({ shippingCents }: { shippingCents: number }) {
       return null;
     }
     if (unavailable.length) {
-      setServerError(`${productById(unavailable[0].id)?.name ?? "A kit"} isn't available right now. Please remove it to continue.`);
+      setServerError(`${productById(unavailable[0].id)?.name ?? "A kit"}, size ${unavailable[0].size}, isn't available right now. Please remove it to continue.`);
       return null;
     }
     const { email, phone, ...address } = fields;

@@ -28,14 +28,14 @@ export default function ChristmasGiftBand() {
           <Present className="xKickIcon" hue="red" /> The Christmas gift list
         </p>
         <h2 id="xBandTitle">The gift they will actually play with</h2>
-        <p className="xBandLede">A shirt and three sets to swap, so one gift turns into 27 different looks.</p>
+        <p className="xBandLede">A sweatshirt and three sets to swap, so one gift turns into 27 different looks.</p>
         <div className="xCards">
           <article className="xCard">
             <div className="xFigBox">
               <span className="xTag">For her</span>
               <Figure character="girl" set={1} className="xFig" />
             </div>
-            <h3>Girl Shirt Kit</h3>
+            <h3>Girls Playwear Kit</h3>
             <p>{kitLine("girl")}</p>
             <Link className="btn sm" href={KITS.girl.href}>
               {KITS.girl.label}
@@ -46,7 +46,7 @@ export default function ChristmasGiftBand() {
               <span className="xTag">For him</span>
               <Figure character="boy" set={2} className="xFig" />
             </div>
-            <h3>Boy Shirt Kit</h3>
+            <h3>Boys Playwear Kit</h3>
             <p>{kitLine("boy")}</p>
             <Link className="btn pink sm" href={KITS.boy.href}>
               {KITS.boy.label}

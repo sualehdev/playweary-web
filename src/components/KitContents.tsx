@@ -20,7 +20,7 @@ export default function KitContents() {
         <div className="pdBandHead">
           <span className="eyebrow">What is in the box</span>
           <h2 id="kit-box-h">
-            1 shirt, {pieces} velcro pieces, {3 ** def.slots.length} looks
+            1 sweatshirt, {pieces} velcro pieces, {3 ** def.slots.length} looks
           </h2>
           <p>Every kit has all three sets. Mix any hair with any outfit{c === "girl" ? ", bag" : ""} and shoes, then rip it off and try another.</p>
           <CharacterToggle label="Show the boy or girl kit" />

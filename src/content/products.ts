@@ -1,5 +1,5 @@
 /**
- * What the shop sells: two kits, one per character. Each kit is the shirt plus
+ * What the shop sells: two kits, one per character. Each kit is the sweatshirt plus
  * all three of that character's sets, so the sets are never sold on their own.
  *
  * Live prices and stock come from the API (see lib/catalog) and are applied
@@ -30,6 +30,8 @@ export type Product = {
   /** Live from the API: out of stock but still orderable; ships later. */
   backorder?: boolean;
   backorderNote?: string | null;
+  /** Live from the API: availability of each size. Absent when the API can't be reached. */
+  sizes?: Record<string, { purchasable: boolean; backorder: boolean }>;
 };
 
 export const CURRENCY = "USD";
@@ -41,7 +43,7 @@ export const money = (n: number) =>
     maximumFractionDigits: 2,
   });
 
-export const KIT_PRICE = 40;
+export const KIT_PRICE = 39.99;
 
 export const kitId = (c: CharacterId) => `kit-${c}`;
 
@@ -50,8 +52,8 @@ function kit(c: CharacterId): Product {
   const pieces = def.sets.length * def.slots.length;
   return {
     id: kitId(c),
-    name: c === "boy" ? "Boy Shirt Kit" : "Girl Shirt Kit",
-    sub: `Shirt + all ${def.sets.length} sets, ${pieces} velcro pieces`,
+    name: c === "boy" ? "Boys Playwear Kit" : "Girls Playwear Kit",
+    sub: `Sweatshirt + all ${def.sets.length} sets, ${pieces} velcro pieces`,
     price: KIT_PRICE,
     shots: ["tee", ...def.sets.map((s) => ({ character: c, id: s.pieces[1] }))],
     looks: `${3 ** def.slots.length} complete looks`,
@@ -73,17 +75,32 @@ export const productsFor = (c: CharacterId) =>
 export type Size = { id: string; inches: string; cm: string };
 
 export const SIZES: Size[] = [
-  { id: "2T", inches: "33 to 35 in", cm: "84 to 89 cm" },
-  { id: "3T", inches: "36 to 38 in", cm: "91 to 97 cm" },
   { id: "4T", inches: "39 to 41 in", cm: "99 to 104 cm" },
-  { id: "5", inches: "42 to 44 in", cm: "107 to 112 cm" },
-  { id: "6", inches: "45 to 47 in", cm: "114 to 119 cm" },
-  { id: "7", inches: "48 to 50 in", cm: "122 to 127 cm" },
-  { id: "8", inches: "51 to 53 in", cm: "130 to 135 cm" },
+  { id: "5T", inches: "42 to 44 in", cm: "107 to 112 cm" },
+  { id: "6Y", inches: "45 to 47 in", cm: "114 to 119 cm" },
+  { id: "7Y", inches: "48 to 50 in", cm: "122 to 127 cm" },
+  { id: "8Y", inches: "51 to 53 in", cm: "130 to 135 cm" },
+  // 9Y to 12Y are estimates until the manufacturer's chart arrives.
+  { id: "9Y", inches: "53 to 55 in", cm: "135 to 140 cm" },
+  { id: "10Y", inches: "55 to 57 in", cm: "140 to 145 cm" },
+  { id: "11Y", inches: "57 to 59 in", cm: "145 to 150 cm" },
+  { id: "12Y", inches: "59 to 61 in", cm: "150 to 155 cm" },
 ];
 
-export const DEFAULT_SIZE = "5";
+export const DEFAULT_SIZE = "5T";
 export const sizeById = (id: string) => SIZES.find((s) => s.id === id);
+
+/** Labels used in baskets saved before the size change (2T and 3T are no longer made). */
+const OLD_SIZES: Record<string, string> = { "5": "5T", "6": "6Y", "7": "7Y", "8": "8Y" };
+export const normalizeSize = (id: string) => (Object.hasOwn(OLD_SIZES, id) ? OLD_SIZES[id] : id);
+
+/** Can this size of a kit be bought, and does it ship late? Falls back to the kit as a whole. */
+export const sizeState = (p: Product, size: string) => {
+  const live = p.sizes?.[size];
+  return live
+    ? { available: live.purchasable, backorder: live.backorder }
+    : { available: p.available !== false, backorder: !!p.backorder };
+};
 
 /* ------------------------------------------------------------------ colours -- */
 

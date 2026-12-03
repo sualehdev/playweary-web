@@ -23,7 +23,7 @@ export type Stage = {
 
 export const STAGES: Stage[] = [
   { id: "placed", label: "Order placed", blurb: "We got your order and Pip is already doing a happy dance.", where: "Playweary HQ", note: "Order received and payment method noted." },
-  { id: "packed", label: "Packed", blurb: "Your kit is folded, tucked and tied up with a bow.", where: "Playweary workshop", note: "Shirt and all three sets packed in a recycled box." },
+  { id: "packed", label: "Packed", blurb: "Your kit is folded, tucked and tied up with a bow.", where: "Playweary workshop", note: "Sweatshirt and all three sets packed in a recycled box." },
   { id: "shipped", label: "Shipped", blurb: "Your parcel is off on a big adventure down the road.", where: "With the courier", note: "Handed to the courier." },
   { id: "out", label: "Out for delivery", blurb: "Nearly there! The courier is heading to your street.", where: "Local delivery van", note: "On the van with your name on it." },
   { id: "delivered", label: "Delivered", blurb: "Knock knock! Your kit has arrived. Time to play!", where: "Your front door", note: "Handed over at the address on the order." },

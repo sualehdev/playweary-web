@@ -13,12 +13,12 @@ import Figure from "./Figure";
  * scrolled or clicked.
  */
 const SHIRT_LOOKS = [
-  { src: "/shirts/hero-boy-blue.webp", alt: "Navy Playweary shirt with the boy in a blue hoodie" },
-  { src: "/shirts/hero-girl-pink.webp", alt: "Pink Playweary shirt with the girl in a floral dress and sun hat" },
-  { src: "/shirts/hero-boy-teal.webp", alt: "Playweary shirt with the boy in a teal sports kit" },
-  { src: "/shirts/hero-girl-green.webp", alt: "Playweary shirt with the girl in a green top and denim trousers" },
-  { src: "/shirts/hero-boy-safari.webp", alt: "Playweary shirt with the boy in a safari outfit" },
-  { src: "/shirts/hero-girl-blue.webp", alt: "Playweary shirt with the girl in a blue top and denim skirt" },
+  { src: "/shirts/hero-boy-blue.webp", alt: "Navy Playweary sweatshirt with the boy in a blue hoodie" },
+  { src: "/shirts/hero-girl-pink.webp", alt: "Pink Playweary sweatshirt with the girl in a floral dress and sun hat" },
+  { src: "/shirts/hero-boy-teal.webp", alt: "Playweary sweatshirt with the boy in a teal sports kit" },
+  { src: "/shirts/hero-girl-green.webp", alt: "Playweary sweatshirt with the girl in a green top and denim trousers" },
+  { src: "/shirts/hero-boy-safari.webp", alt: "Playweary sweatshirt with the boy in a safari outfit" },
+  { src: "/shirts/hero-girl-blue.webp", alt: "Playweary sweatshirt with the girl in a blue top and denim skirt" },
 ];
 
 /**
@@ -154,7 +154,7 @@ export default function Hero() {
             alt="Playweary: wear, swap, play"
           />
           <h1 className="heroline">
-            One shirt. <em>Endless</em> different looks.
+            One sweatshirt. <em>Endless</em> different looks.
           </h1>
           <div className="maths">
             🕓{" "}
@@ -169,7 +169,7 @@ export default function Hero() {
             </span>
           </div>
           <p className="lede">
-            One printed character on the shirt. Velcro hair, outfits and shoes that rip off and
+            One printed character on the sweatshirt. Velcro hair, outfits and shoes that rip off and
             stick back on. Every kit comes with multiple sets for <b>endless complete looks</b>, and it
             all goes in the same wash.
           </p>
@@ -182,10 +182,10 @@ export default function Hero() {
             </button>
           </div>
           <div className="trust">
-            <span>OEKO-TEX cotton</span>
+            <span>Premium 100% Combed Cotton French Terry</span>
             <span>40-wash tested</span>
-            <span>Height-based sizing</span>
-            <span>30-day returns on unworn items</span>
+            <span>Free USA shipping</span>
+            <span>30-day easy return</span>
           </div>
         </div>
         <div className="heroTeeHolder">

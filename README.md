@@ -1,6 +1,6 @@
 # Playweary
 
-One printed shirt, nine velcro pieces (twelve for her), 27 looks (81 for her). Next.js 16, React 19, GSAP.
+One printed sweatshirt, nine velcro pieces (twelve for her), 27 looks (81 for her). Next.js 16, React 19, GSAP.
 
 ```bash
 npm run dev       # http://localhost:3000

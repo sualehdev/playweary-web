@@ -15,7 +15,7 @@ export default function Collect() {
         <div className="eyebrow">what&apos;s in the box</div>
         <h2>Three sets in every kit</h2>
         <p className="lede" style={{ marginTop: ".6rem" }}>
-          Every kit is the shirt plus all three sets for that character, each one a complete look
+          Every kit is the sweatshirt plus all three sets for that character, each one a complete look
           in its own small box. No add-ons to chase: everything below arrives together.
         </p>
         <div style={{ marginTop: "1.2rem" }}>

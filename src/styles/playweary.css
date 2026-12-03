@@ -1838,6 +1838,14 @@ footer.f input {
 @media (min-width: 1181px) {
   #mobileMenu { display: none; }
 }
+/* The full kit names make the menu long: keep the logo whole and tighten up on smaller desktops. */
+.bar .markLink { flex-shrink: 0; }
+@media (min-width: 1181px) and (max-width: 1439px) {
+  header.bar { gap: 0.9rem; padding-left: 1.25rem; padding-right: 1.25rem; }
+  .bar nav { gap: 0.75rem; font-size: 0.9rem; }
+  .bar nav a.navKit { padding: 0.38em 0.7em; }
+  .bar img.mark { height: 46px; }
+}
 
 /* ---------- hero: the two kids on the ribbon ---------- */
 .heroStage {
@@ -2180,6 +2188,12 @@ footer.f .flinks a {
 }
 .sizeChip:hover {
   border-color: var(--violet);
+}
+.sizeChip:disabled {
+  opacity: 0.4;
+  text-decoration: line-through;
+  cursor: not-allowed;
+  border-color: rgba(32, 2, 66, 0.18);
 }
 .sizeChip.on {
   background: var(--ink);

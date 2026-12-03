@@ -335,8 +335,8 @@ async function buildSocial(built) {
     .toBuffer();
   await fs.writeFile(path.join(appDir, "opengraph-image.png"), png);
   await fs.writeFile(path.join(appDir, "twitter-image.png"), png);
-  await fs.writeFile(path.join(appDir, "opengraph-image.alt.txt"), "Playweary: one printed shirt, nine velcro pieces, 27 looks. A boy and a girl in their sets.\n");
-  await fs.writeFile(path.join(appDir, "twitter-image.alt.txt"), "Playweary: one printed shirt, nine velcro pieces, 27 looks. A boy and a girl in their sets.\n");
+  await fs.writeFile(path.join(appDir, "opengraph-image.alt.txt"), "Playweary: one printed sweatshirt, nine velcro pieces, 27 looks. A boy and a girl in their sets.\n");
+  await fs.writeFile(path.join(appDir, "twitter-image.alt.txt"), "Playweary: one printed sweatshirt, nine velcro pieces, 27 looks. A boy and a girl in their sets.\n");
 
   const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="30" fill="#9F3EFF"/><path d="M38 92V30h26a20 20 0 0 1 0 40H38" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="86" cy="86" r="12" fill="#FCC006"/></svg>\n`;
   await fs.writeFile(path.join(appDir, "icon.svg"), icon);

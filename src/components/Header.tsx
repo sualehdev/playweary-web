@@ -11,8 +11,8 @@ import { gsap, reducedMotion, useGSAP } from "@/lib/motion";
 
 /** [href, label, kind]: "kit" links are the product pages, "page" links are home-page anchors. */
 const LINKS = [
-  ["/products/boy-shirt-kit", "Boys Kit", "kit"],
-  ["/products/girl-shirt-kit", "Girls Kit", "kit"],
+  ["/products/boy-shirt-kit", "Boys Playwear Kit", "kit"],
+  ["/products/girl-shirt-kit", "Girls Playwear Kit", "kit"],
   ["#swap", "The swap", "page"],
   ["#how", "How it works", "page"],
   ["#collect", "Collect", "mobile"],

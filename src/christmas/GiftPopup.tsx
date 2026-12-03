@@ -94,7 +94,7 @@ export default function GiftPopup({ onClose }: { onClose: () => void }) {
           ) : null}
           <ul className="xPopList">
             <li>
-              <b>Endless</b> different looks from one shirt
+              <b>Endless</b> different looks from one sweatshirt
             </li>
             <li>Velcro hair, outfits and shoes to swap</li>
             <li>No batteries, no screens, and it all goes in the same wash</li>

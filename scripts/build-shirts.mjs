@@ -28,15 +28,18 @@ const SHIRTS = {
   "girl-green": "Girl Shirt_Green Dress.png",
 };
 
-/** Banner photos dropped straight into public/ (the first image on each product page). */
-const BANNERS = {
-  "boy-banner": "Boy Banner.jpg",
-  "girl-banner": "Girl Banner.jpg",
+/**
+ * Product page photos, in slide order: output name -> file in the brand's
+ * "Boy Banners" / "Girls Banners" folders at the repo root.
+ */
+const PHOTOS = {
+  ...Object.fromEntries([6, 2, 5, 7, 8, 4].map((n, i) => [`boy-photo-${i + 1}`, `Boy Banners/Boy Banner_${n}.jpg`])),
+  ...Object.fromEntries([4, 5, 6, 2, 3].map((n, i) => [`girl-photo-${i + 1}`, `Girls Banners/Girl Banner_${n}.jpg`])),
 };
 
 await fs.mkdir(OUT, { recursive: true });
-for (const [name, file] of Object.entries(BANNERS)) {
-  const input = sharp(path.join(ROOT, "public", file));
+for (const [name, file] of Object.entries(PHOTOS)) {
+  const input = sharp(path.join(ROOT, file));
   const { width, height } = await input.metadata();
   for (const w of WIDTHS) {
     await input.clone().resize({ width: Math.min(w, width), withoutEnlargement: true }).webp({ quality: 82 }).toFile(path.join(OUT, `${name}-${w}.webp`));

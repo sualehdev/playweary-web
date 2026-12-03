@@ -22,7 +22,7 @@ import {
   productPath,
 } from "@/content/productPages";
 import { SITE_URL } from "@/content/site";
-import { BANNER, SHIRT_SIZE, shirtSrc } from "@/content/shirts";
+import { GALLERY, SHIRT_SIZE, shirtSrc } from "@/content/shirts";
 import { SHIPPING } from "@/lib/checkout";
 import { applyCatalog } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog.server";
@@ -39,14 +39,14 @@ export function generateStaticParams() {
 /** Search titles and descriptions per kit, as supplied for SEO. */
 const PRODUCT_META: Record<string, { title: string; description: string }> = {
   boy: {
-    title: "Magic Makeover Tee for Boys | 27 Looks | Playweary",
+    title: "Magic Makeover Sweatshirt for Boys | 27 Looks | Playweary",
     description:
-      "The Magic Makeover Tee for boys: Velcro hair & outfits for 27 complete looks. No sewing, machine washable, and built to last. Shop the boy's tee now.",
+      "The Magic Makeover sweatshirt for boys: Velcro hair & outfits for 27 complete looks. No sewing, machine washable, and built to last. Shop the boy's sweatshirt now.",
   },
   girl: {
-    title: "Magic Makeover Tee for Girls | 81 Looks | Playweary",
+    title: "Magic Makeover Sweatshirt for Girls | 81 Looks | Playweary",
     description:
-      "The Magic Makeover Tee for girls: Velcro hair & outfits for 81 complete looks. No sewing, machine washable, and built to last. Shop the girl's tee now.",
+      "The Magic Makeover sweatshirt for girls: Velcro hair & outfits for 81 complete looks. No sewing, machine washable, and built to last. Shop the girl's sweatshirt now.",
   },
 };
 
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   const page = productPageBySlug(slug);
   if (!page) return {};
   const kit = productById(`kit-${page.character}`)!;
-  const image = shirtSrc(BANNER[page.character].id, 1100);
+  const image = shirtSrc(GALLERY[page.character][0].id, 1100);
   const meta = PRODUCT_META[page.character];
   const title = meta?.title ?? `${kit.name} · Playweary`;
   const description = meta?.description ?? describe(page.character);
@@ -102,7 +102,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
     sku: kit.id,
     mpn: kit.id,
     brand: { "@type": "Brand", name: BRAND },
-    image: [BANNER[page.character].id, ...productImages(page.character)].map((id) => `${SITE_URL}${shirtSrc(id, 1100)}`),
+    image: GALLERY[page.character].map(({ id }) => `${SITE_URL}${shirtSrc(id, 1100)}`),
     ...(rating.count
       ? {
           aggregateRating: { "@type": "AggregateRating", ratingValue: rating.average, reviewCount: rating.count, bestRating: 5, worstRating: 1 },
@@ -115,7 +115,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           })),
         }
       : {}),
-    audience: { "@type": "PeopleAudience", suggestedGender: page.character === "boy" ? "male" : "female", suggestedMinAge: 3 },
+    audience: { "@type": "PeopleAudience", suggestedGender: page.character === "boy" ? "male" : "female", suggestedMinAge: 4, suggestedMaxAge: 12 },
     offers: {
       "@type": "Offer",
       url,
@@ -149,12 +149,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
 
       <ul className="pdTrust wrap" aria-label="Key facts">
         <li>
-          <b>Ages 3+</b>
-          <span>Sized 2T to 8 by height</span>
+          <b>Ages 4+</b>
+          <span>Sized 4T to 12Y by height</span>
         </li>
         <li>
-          <b>220 GSM cotton</b>
-          <span>Combed, stitched patches</span>
+          <b>Premium 100% Combed Cotton French Terry</b>
+          <span>Stitched patches</span>
         </li>
         <li>
           <b>Machine washable</b>
@@ -170,7 +170,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         <div className="wrap">
           <div className="pdBandHead">
             <span className="eyebrow">What is in the box</span>
-            <h2 id="pd-how">1 shirt, {pieces.length} velcro pieces, {looks} looks</h2>
+            <h2 id="pd-how">1 sweatshirt, {pieces.length} velcro pieces, {looks} looks</h2>
             <p>
               Every kit has all three sets. Mix any hair with any outfit{page.character === "girl" ? ", bag" : ""} and shoes, then rip it off and try another.
             </p>
@@ -249,7 +249,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           <details>
             <summary>Returns</summary>
             <p>
-              <b>30-day returns</b> on unworn shirts and unopened sets. Return shipping is free, and refunds are processed within 3 to 5 business days of us receiving the parcel. <Link href="/returns-refunds">Returns &amp; Refunds</Link>
+              <b>30-day returns</b> on unworn sweatshirts and unopened sets. Return shipping is free, and refunds are processed within 3 to 5 business days of us receiving the parcel. <Link href="/returns-refunds">Returns &amp; Refunds</Link>
             </p>
           </details>
         </div>
@@ -257,7 +257,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
 
       <div className="wrap">
         <p className="prodWarn" role="note">
-          <b>WARNING: CHOKING HAZARD.</b> Small parts. Not for children under 3 years. {PRODUCT_FACTS.age}. Keep loose pieces away from babies and younger siblings.
+          <b>WARNING: CHOKING HAZARD.</b> Small parts. Not for children under 4 years. {PRODUCT_FACTS.age}. Keep loose pieces away from babies and younger siblings.
         </p>
       </div>
 
@@ -290,7 +290,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
                 <span>30-day returns</span>
               </span>
               <span className="btn pdMoreBtn">
-                See the {other.character === "boy" ? "boys" : "girls"} kit <span aria-hidden="true">→</span>
+                See the {otherKit.name} <span aria-hidden="true">→</span>
               </span>
             </span>
           </Link>
