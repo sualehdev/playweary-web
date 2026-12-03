@@ -20,7 +20,7 @@ export default async function KitCtas() {
     <section id="bench">
       <div className="wrap">
         <div className="eyebrow">pick your kit</div>
-        <h2>Boys and Girls Kits</h2>
+        <h2>Boys & Girls Playwear Kits</h2>
         <p className="lede" style={{ marginTop: ".6rem" }}>
           One printed character on the sweatshirt, plus velcro hair, outfits and shoes that rip off and stick back on. Every kit comes with all three sets.
         </p>
